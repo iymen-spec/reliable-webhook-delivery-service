@@ -1,3 +1,3 @@
 package com.iymen.reliable_webhook_delivery_service.model;
 
-public record OutboundAttemptResult(boolean successful) {}
+public record OutboundAttemptResult(OutboundAttemptOutcome outcome) {}

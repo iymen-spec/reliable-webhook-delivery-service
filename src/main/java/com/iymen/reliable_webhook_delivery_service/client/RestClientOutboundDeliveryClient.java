@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
+import com.iymen.reliable_webhook_delivery_service.model.OutboundAttemptOutcome;
 import com.iymen.reliable_webhook_delivery_service.model.OutboundAttemptResult;
 
 @Component
@@ -26,14 +27,23 @@ public class RestClientOutboundDeliveryClient implements OutboundDeliveryClient 
                     .headers(httpHeaders -> headers.forEach(httpHeaders::addAll))
                     .body(body)
                     .exchange((request, response) -> {
-                        if (response.getStatusCode().is2xxSuccessful()) {
-                            return new OutboundAttemptResult(true);
-                        }
-                        return new OutboundAttemptResult(false);
 
-                    });
+                        if (response.getStatusCode().is2xxSuccessful()) {
+                            return new OutboundAttemptResult(OutboundAttemptOutcome.SUCCESS);
+                        } else if(response.getStatusCode().value() == 408){
+                            return new OutboundAttemptResult(OutboundAttemptOutcome.RETRYABLE_FAILURE);
+                        } else if(response.getStatusCode().value() == 429){
+                            return new OutboundAttemptResult(OutboundAttemptOutcome.RETRYABLE_FAILURE);
+                        }else if(response.getStatusCode().is4xxClientError()){
+                            return new OutboundAttemptResult(OutboundAttemptOutcome.NON_RETRYABLE_FAILURE);
+                        }else if(response.getStatusCode().is5xxServerError()){
+                            return  new OutboundAttemptResult(OutboundAttemptOutcome.RETRYABLE_FAILURE);
+                        }
+                        return new OutboundAttemptResult(
+                            OutboundAttemptOutcome.NON_RETRYABLE_FAILURE);
+                        });
         } catch (ResourceAccessException e) {
-            return new OutboundAttemptResult(false);
+            return new OutboundAttemptResult(OutboundAttemptOutcome.RETRYABLE_FAILURE);
         }
 
     }

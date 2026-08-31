@@ -4,5 +4,7 @@ public enum DeliveryState {
     PENDING,
     PROCESSING,
     SUCCESS,
-    UNSUCCESSFUL
+    RETRY_PENDING,
+    PERMANENT_FAILURE
+
 }

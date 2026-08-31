@@ -1,6 +1,7 @@
 package com.iymen.reliable_webhook_delivery_service.persistence;
 
 import java.util.Map;
+import java.time.Instant;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -37,6 +38,12 @@ public class DeliveryEntity {
     @Enumerated(EnumType.STRING)
     private DeliveryState state;
 
+    @Column(name = "attempt_count", nullable = false)
+    private int attemptCount;
+
+    @Column(name = "next_attempt_at")
+    private Instant nextAttemptAt;
+
     protected DeliveryEntity() {
     }
 
@@ -48,15 +55,12 @@ public class DeliveryEntity {
         this.body = body;
         this.headers = headers;
         this.state = state;
+        this.attemptCount = 0;
+        this.nextAttemptAt = null;
     }
-
 
     public Long getId() {
         return id;
-    }
-
-    public DeliveryState getState() {
-        return state;
     }
 
     public String getDestinationUrl() {
@@ -71,7 +75,27 @@ public class DeliveryEntity {
         return headers;
     }
 
-    public void setState(DeliveryState state){
+    public DeliveryState getState() {
+        return state;
+    }
+
+    public int getAttemptCount() {
+        return attemptCount;
+    }
+
+    public Instant getNextAttemptAt() {
+        return nextAttemptAt;
+    }
+
+    public void setState(DeliveryState state) {
         this.state = state;
+    }
+
+    public void setAttemptCount(int attemptCount) {
+        this.attemptCount = attemptCount;
+    }
+
+    public void setNextAttemptAt(Instant nextAttemptAt) {
+        this.nextAttemptAt = nextAttemptAt;
     }
 }

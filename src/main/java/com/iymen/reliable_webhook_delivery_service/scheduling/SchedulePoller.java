@@ -1,5 +1,6 @@
 package com.iymen.reliable_webhook_delivery_service.scheduling;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,7 +23,7 @@ public class SchedulePoller {
 
     @Scheduled(fixedDelay = 5000)
     public void fire() {
-        List<Delivery> deliveries = persistence.findPendingDeliveries();
+        List<Delivery> deliveries = persistence.findEligibleDeliveries(Instant.now());
 
         for (Delivery delivery : deliveries) {
             deliveryProcessor.process(delivery);
